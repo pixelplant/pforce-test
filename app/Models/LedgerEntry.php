@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class LedgerEntry extends Model
 {
-    public const SIGNUP_BONUS = 'signup_bonus';
+    public const GRANT = 'grant';
 
     public const TOP_UP = 'top_up';
 

@@ -1,6 +1,5 @@
 <?php
 
-use App\Domain\Billing\Money;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\CreditController;
 use App\Http\Controllers\EstimateController;
@@ -10,7 +9,6 @@ use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('Welcome', [
     'markupPercent' => (int) config('billing.markup_percent'),
-    'signupCredit' => Money::present(Money::fromUsd((string) config('billing.signup_credit_usd'))),
 ]))->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {

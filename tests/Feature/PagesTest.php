@@ -5,13 +5,13 @@ use App\Models\Generation;
 use App\Models\LedgerEntry;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('renders the homepage with live pricing settings', function () {
     $this->get(route('home'))->assertInertia(fn (Assert $page) => $page
         ->component('Welcome')
-        ->where('markupPercent', 25)
-        ->where('signupCredit.nano', Money::fromUsd(config('billing.signup_credit_usd'))));
+        ->where('markupPercent', 25));
 });
 
 it('renders the generate, history, detail and credits pages', function () {
@@ -46,16 +46,31 @@ it("hides other users' generations", function () {
         ->assertNotFound();
 });
 
-it('grants signup credit and lets users buy more', function () {
-    $this->post(route('register.store'), [
-        'name' => 'Reviewer',
-        'email' => 'reviewer@example.com',
-        'password' => 'password',
-        'password_confirmation' => 'password',
-    ]);
+it('has no public sign-up', function () {
+    expect(Route::has('register'))->toBeFalse();
+    $this->post('/register', ['email' => 'someone@example.com'])->assertNotFound();
+});
+
+it('creates accounts with starting credit from the console', function () {
+    $this->artisan('users:create', ['email' => 'reviewer@example.com', '--password' => 'secret-pass', '--credit' => '3.50'])
+        ->assertSuccessful();
 
     $user = User::where('email', 'reviewer@example.com')->sole();
-    expect($user->balance_nano)->toBe(Money::fromUsd(config('billing.signup_credit_usd')));
+
+    expect($user->is_admin)->toBeFalse()
+        ->and($user->balance_nano)->toBe(Money::fromUsd('3.50'))
+        ->and(LedgerEntry::where('type', LedgerEntry::GRANT)->count())->toBe(1);
+
+    $this->post('/login', ['email' => 'reviewer@example.com', 'password' => 'secret-pass']);
+    $this->assertAuthenticatedAs($user);
+
+    $this->artisan('users:create', ['email' => 'reviewer@example.com'])->assertFailed();
+    $this->artisan('users:create', ['email' => 'admin@example.com', '--admin' => true])->assertSuccessful();
+    expect(User::where('email', 'admin@example.com')->sole()->is_admin)->toBeTrue();
+});
+
+it('lets users buy credits', function () {
+    $user = User::factory()->create(['balance_nano' => 0]);
 
     $this->actingAs($user)->post(route('credits.store'), ['amount_nano' => Money::fromUsd('5.00')])->assertRedirect();
     $this->actingAs($user)->post(route('credits.store'), ['amount_nano' => 123])->assertSessionHasErrors('amount_nano');

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('generation_id')->nullable()->constrained()->nullOnDelete();
-            $table->string('type'); // signup_bonus | top_up | generation_charge
+            $table->string('type'); // grant | top_up | generation_charge
             // Signed nano-USD: positive adds credit, negative spends it.
             $table->bigInteger('amount_nano');
             $table->string('description');

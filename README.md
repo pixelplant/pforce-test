@@ -28,11 +28,13 @@ Tests: `php artisan test` · static analysis: `composer types:check` · frontend
 ## Deploying (Laravel Cloud)
 
 - Env: `PIXELFORGE_API_KEY`, `PIXELFORGE_WEBHOOK_SECRET` (use a **separate key** from local),
-  `SIGNUP_CREDIT_USD` (default `2.00`), `QUEUE_CONNECTION=database`.
+  `QUEUE_CONNECTION=database`.
 - Enable a **queue worker** (`php artisan queue:work`) and the **scheduler**.
 - Deploy command: `php artisan migrate --force`.
 - Set the production key's webhook URL to `https://<app>/webhooks/pixelforge`.
-- Register an account, then run `php artisan users:make-admin you@example.com` for the admin report.
+- There's no public sign-up. Create the test account with
+  `php artisan users:create reviewer@example.com --admin --credit=5.00`. It prints a generated
+  password; pass `--password=` to choose one. `users:make-admin` promotes an existing account.
 
 ## How it works
 
@@ -106,7 +108,7 @@ webhook / poll / create response ──► ApplyProviderUpdate  (the only place 
 
 ### Credits (stretch)
 
-- New accounts get `SIGNUP_CREDIT_USD`. "Buy credits" is simulated.
+- Accounts start with the credit given to `users:create`. "Buy credits" is simulated.
 - Submitting **holds the maximum estimated charge**. Available = balance − holds, checked
   under a row lock, so concurrent submits can't overspend.
 - On completion the hold is replaced by the exact charge. On failure it's released.
@@ -149,14 +151,14 @@ app/
 
 ## Where to look
 
-| Concern | File |
-| --- | --- |
-| State machine and settlement | `app/Domain/Generations/ApplyProviderUpdate.php` |
-| Lifecycle ranks | `app/Domain/Generations/GenerationStatus.php` |
-| Pricing maths | `app/Domain/Billing/CostCalculator.php`, `app/Domain/Billing/Money.php` |
-| Ledger / holds | `app/Domain/Billing/Ledger.php` |
-| Submission and retries | `app/Jobs/SubmitGeneration.php` |
-| Webhook endpoint | `app/Http/Controllers/Webhooks/PixelforgeWebhookController.php` |
-| Signature | `app/Integrations/Pixelforge/WebhookSignature.php` |
-| Polling fallback | `app/Console/Commands/SyncActiveGenerations.php` |
-| Tests | `tests/Feature/GenerationLifecycleTest.php`, `tests/Unit/MoneyTest.php` |
+| Concern                      | File                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| State machine and settlement | `app/Domain/Generations/ApplyProviderUpdate.php`                        |
+| Lifecycle ranks              | `app/Domain/Generations/GenerationStatus.php`                           |
+| Pricing maths                | `app/Domain/Billing/CostCalculator.php`, `app/Domain/Billing/Money.php` |
+| Ledger / holds               | `app/Domain/Billing/Ledger.php`                                         |
+| Submission and retries       | `app/Jobs/SubmitGeneration.php`                                         |
+| Webhook endpoint             | `app/Http/Controllers/Webhooks/PixelforgeWebhookController.php`         |
+| Signature                    | `app/Integrations/Pixelforge/WebhookSignature.php`                      |
+| Polling fallback             | `app/Console/Commands/SyncActiveGenerations.php`                        |
+| Tests                        | `tests/Feature/GenerationLifecycleTest.php`, `tests/Unit/MoneyTest.php` |

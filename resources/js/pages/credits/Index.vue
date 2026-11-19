@@ -14,7 +14,7 @@ defineOptions({
 
 type Entry = {
     id: number;
-    type: 'signup_bonus' | 'top_up' | 'generation_charge';
+    type: 'grant' | 'top_up' | 'generation_charge';
     description: string;
     amount: Money;
     generation_id: string | null;

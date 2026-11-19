@@ -25,6 +25,6 @@ class DatabaseSeeder extends Seeder
             'is_admin' => true,
         ]);
 
-        app(Ledger::class)->credit($admin, LedgerEntry::SIGNUP_BONUS, Money::fromUsd('5.00'), 'Seeded credit');
+        app(Ledger::class)->credit($admin, LedgerEntry::GRANT, Money::fromUsd('5.00'), 'Seeded credit');
     }
 }

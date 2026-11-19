@@ -10,13 +10,11 @@ import {
     Wallet,
 } from '@lucide/vue';
 import { computed } from 'vue';
-import { home, login, register } from '@/routes';
+import { home, login } from '@/routes';
 import { create } from '@/routes/generations';
-import type { Money } from '@/types';
 
 const props = defineProps<{
     markupPercent: number;
-    signupCredit: Money;
 }>();
 
 // --- Example numbers: a real generation made with this app (low, 1024x1024). ---
@@ -38,7 +36,6 @@ function usd(nano: number, decimals = 4): string {
     return `$${(nano / 1_000_000_000).toFixed(decimals)}`;
 }
 
-const freeCredit = computed(() => usd(props.signupCredit.nano, 2));
 const page = usePage();
 const isSignedIn = computed(() => Boolean(page.props.auth.user));
 
@@ -200,14 +197,9 @@ const toneClass = {
                     <template v-else>
                         <Link
                             :href="login()"
-                            class="px-4 py-2 eyebrow text-paper"
-                            >Sign in</Link
-                        >
-                        <Link
-                            :href="register()"
                             class="rounded-lg bg-signal-blue px-5 py-2.5 text-sm text-paper transition-colors hover:bg-signal-blue/90"
                         >
-                            Get started
+                            Sign in
                         </Link>
                     </template>
                 </div>
@@ -335,19 +327,16 @@ const toneClass = {
                         class="mt-10 flex flex-wrap items-center justify-center gap-4"
                     >
                         <Link
-                            :href="isSignedIn ? create() : register()"
+                            :href="isSignedIn ? create() : login()"
                             class="inline-flex items-center gap-2 rounded-lg bg-signal-blue px-6 py-3.5 text-sm text-paper transition-colors hover:bg-signal-blue/90"
                         >
                             <Sparkles class="size-4" />
                             {{
                                 isSignedIn
                                     ? 'Generate an image'
-                                    : 'Create a free account'
+                                    : 'Sign in to generate'
                             }}
                         </Link>
-                        <span v-if="!isSignedIn" class="data-label text-fog"
-                            >{{ freeCredit }} free credit included</span
-                        >
                     </div>
                 </div>
             </section>
@@ -788,17 +777,15 @@ const toneClass = {
                             >Head to the studio and start generating.</template
                         >
                         <template v-else
-                            >Sign up and get {{ freeCredit }} of free credit to
-                            try it.</template
+                            >Sign in with your account to start
+                            generating.</template
                         >
                     </p>
                     <Link
-                        :href="isSignedIn ? create() : register()"
+                        :href="isSignedIn ? create() : login()"
                         class="mt-10 inline-flex items-center gap-2 rounded-lg bg-signal-blue px-6 py-3.5 text-sm text-paper transition-colors hover:bg-signal-blue/90"
                     >
-                        {{
-                            isSignedIn ? 'Open studio' : 'Create a free account'
-                        }}
+                        {{ isSignedIn ? 'Open studio' : 'Sign in' }}
                         <ArrowRight class="size-4" />
                     </Link>
                 </div>

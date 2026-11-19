@@ -16,7 +16,7 @@ class MakeAdmin extends Command
         $user = User::where('email', $this->argument('email'))->first();
 
         if ($user === null) {
-            $this->error('No user with that email. Register first, then run this again.');
+            $this->error('No user with that email. Create one with users:create first.');
 
             return self::FAILURE;
         }
